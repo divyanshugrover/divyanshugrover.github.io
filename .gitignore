@@ -3,3 +3,14 @@ dist
 .astro
 .env
 dev.log
+
+# Keys and release files are kept in OneDrive, never in the repo (see FILING_RULES.md)
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.pwd
+*.apk
+*.aab
+*.tpk
