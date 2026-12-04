@@ -4,7 +4,7 @@ dist
 .env
 dev.log
 
-# Keys and release files are kept in OneDrive, never in the repo (see FILING_RULES.md)
+# Keys and release files never go in the repo
 *.jks
 *.keystore
 *.p12
