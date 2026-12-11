@@ -1,0 +1,37 @@
+# Temporary check for the feat/ga4-light PR. Lives only on the ci/ga4-check branch, which is deleted after the run.
+name: ga4-check (temporary)
+on: push
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build with no ID
+        run: npm run build
+      - name: No ID means no Google code anywhere
+        run: |
+          if grep -rl "googletagmanager" dist; then echo "Google code found with no ID"; exit 1; fi
+          echo "clean: $(find dist -name '*.html' | wc -l) pages"
+      - name: Build with a test ID
+        run: PUBLIC_GA4_ID=G-TEST12345 VITE_GA4_ID=G-TEST12345 npm run build
+      - name: Test ID means the snippet is on every page and parses
+        run: |
+          total=$(find dist -name '*.html' | wc -l)
+          with=$(grep -rl 'googletagmanager.com/gtag/js' dist --include=*.html | wc -l)
+          echo "snippet on $with of $total pages"
+          [ "$with" -eq "$total" ]
+          node -e '
+            const s = require("fs").readFileSync("dist/index.html", "utf8");
+            const m = s.match(/<script>(\(function \(id, hosts\)[\s\S]*?)<\/script>/);
+            if (!m) { console.error("snippet not found"); process.exit(1); }
+            new Function(m[1]);
+            console.log(m[1].slice(-90));
+          '
+      - name: Type check
+        if: ${{ hashFiles('node_modules/@astrojs/check/package.json') != '' }}
+        run: npx astro check
