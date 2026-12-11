@@ -1,0 +1,23 @@
+---
+/**
+ * Google Analytics 4, kept light. Renders nothing until a measurement ID is set in
+ * src/utils/ga4.ts (or the PUBLIC_GA4_ID build variable).
+ *
+ * Once set, on the live site only (not on previews or localhost), src/scripts/ga4-snippet.js:
+ * - loads Google's tag after the page has finished loading, so it never slows the first view;
+ * - records page views (GA4 reads utm_source, utm_medium and utm_campaign from the URL by itself);
+ * - records taps on links as call_click (tel:), whatsapp_click (wa.me), email_click (mailto:)
+ *   and directions_click (Google Maps), each with link_location: the link's data-track-location
+ *   attribute if it has one, else the nearest header, footer, nav or element id;
+ * - gives page code window.trackEvent(name, params), for example generate_lead when a contact
+ *   form is sent. Never pass what a visitor typed.
+ */
+import { GA4_MEASUREMENT_ID as id } from "../utils/ga4";
+import snippet from "../scripts/ga4-snippet.js?raw";
+
+const host = new URL(Astro.site ?? "https://localhost").hostname.replace(/^www\./, "");
+const hosts = [host, `www.${host}`];
+const js = id ? `(function (id, hosts) {\n${snippet}\n})(${JSON.stringify(id)}, ${JSON.stringify(hosts)});` : "";
+---
+
+{id && <script is:inline set:html={js} />}
