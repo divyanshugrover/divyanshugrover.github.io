@@ -21,7 +21,7 @@ This repo is public. This site must not mention, link to or borrow from any of t
 - Microsoft experience is deliberately ONE entry (Senior Software Engineer, Aug 2016 - Present); the owner does not want the role history split into separate roles.
 - The Azure Developer Associate certification is renewed annually and currently valid until Dec 2026. If it lapses, remove it from `CERTIFICATIONS`.
 - The inline resume viewer is sized from its width (`aspect-[595/842]`, A4), not the viewport height, so browser zoom keeps the whole page in view. Do not switch it back to `vh` units. If the PDF page size changes, update the ratio.
-- No analytics (the old Universal Analytics ID was dropped on purpose). Add GA4 only if the owner gives an ID.
+- Analytics: GA4 is wired in (`src/components/Analytics.astro`) but off: nothing loads until the owner puts his own measurement ID in `src/utils/ga4.ts`. Use a GA4 property of its own, never a business one. The old Universal Analytics ID was dropped on purpose.
 - Keep the Google Search Console verification meta tag.
 - To update the resume: replace `public/assets/resume.pdf` and change `resumeUpdated` in `src/config.ts`.
 
